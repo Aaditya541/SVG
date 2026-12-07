@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel – Satsang Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: 'Poppins', sans-serif; background: #f1f5f9; }
+  .stat-card { background: white; border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center; }
+  .stat-num  { font-size: 2.5rem; font-weight: 700; }
+  .table-wrap { background: white; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th { background: #4f46e5; color: white; padding: 12px 16px; text-align: left; position: sticky; top: 0; }
+  td { padding: 11px 16px; border-bottom: 1px solid #f1f5f9; }
+  tr:hover td { background: #f8fafc; }
+  tr.selected td { background: #e0e7ff; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+  .log-pill { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; font-size: 0.85rem; }
+  input, select { border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 8px 12px; font-size: 0.9rem; outline: none; font-family: 'Poppins', sans-serif; }
+  input:focus, select:focus { border-color: #4f46e5; }
+  .detail-panel { background: white; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); padding: 1.5rem; }
+</style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+<!-- Header -->
+<div class="flex items-center justify-between mb-8">
+  <div>
+    <h1 class="text-3xl font-bold text-indigo-700"><i class="fas fa-shield-halved mr-2"></i>Admin Dashboard</h1>
+    <p class="text-gray-500 text-sm mt-1">Satsang Quiz – Database Management</p>
+  </div>
+  <a href="/" class="bg-indigo-600 text-white px-5 py-2 rounded-xl font-semibold text-sm hover:bg-indigo-700 transition">
+    <i class="fas fa-home mr-2"></i>Quiz App
+  </a>
+</div>
+
+<!-- Stats -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+  <div class="stat-card">
+    <div class="stat-num text-indigo-600" id="stat-users">–</div>
+    <div class="text-gray-500 font-semibold mt-1"><i class="fas fa-users mr-1 text-indigo-400"></i>કુલ Users</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num text-green-600" id="stat-games">–</div>
+    <div class="text-gray-500 font-semibold mt-1"><i class="fas fa-gamepad mr-1 text-green-400"></i>કુલ Quiz રમ્યા</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num text-orange-500" id="stat-questions">–</div>
+    <div class="text-gray-500 font-semibold mt-1"><i class="fas fa-circle-question mr-1 text-orange-400"></i>કુલ Questions</div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="bg-white rounded-2xl shadow p-4 mb-6">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+    <input type="text"  id="f-name"    placeholder="🔍 નામ શોધો..."  oninput="loadUsers()">
+    <input type="text"  id="f-country" placeholder="🌍 દેશ"         oninput="loadUsers()">
+    <input type="text"  id="f-state"   placeholder="🗺 રાજ્ય"       oninput="loadUsers()">
+    <input type="text"  id="f-city"    placeholder="🏙 શહેર"         oninput="loadUsers()">
+  </div>
+</div>
+
+<!-- Main content: Table + Detail -->
+<div class="flex flex-col md:flex-row gap-6">
+
+  <!-- Users Table -->
+  <div class="flex-1 table-wrap max-h-[60vh] overflow-y-auto">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>નામ</th>
+          <th>સ્થાન</th>
+          <th>ફોન</th>
+          <th>DOB</th>
+          <th>રમ્યા</th>
+          <th>સાચા</th>
+          <th>%</th>
+        </tr>
+      </thead>
+      <tbody id="users-tbody">
+        <tr><td colspan="8" class="text-center text-gray-400 py-8">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Detail Panel -->
+  <div class="w-full md:w-96 detail-panel hidden" id="detail-panel">
+    <div class="flex justify-between items-start mb-4">
+      <h2 class="font-bold text-lg text-gray-800" id="detail-name">–</h2>
+      <button onclick="document.getElementById('detail-panel').classList.add('hidden')"
+              class="text-gray-400 hover:text-gray-600 text-xl">✕</button>
+    </div>
+    <div id="detail-meta" class="text-sm text-gray-600 space-y-1 mb-5 bg-gray-50 rounded-xl p-3"></div>
+    <h3 class="font-bold text-sm text-gray-700 uppercase tracking-wide mb-3">
+      <i class="fas fa-clock-rotate-left mr-1 text-indigo-400"></i>Quiz History
+    </h3>
+    <div id="detail-logs" class="overflow-y-auto max-h-72 space-y-2"></div>
+  </div>
+
+</div>
+
+<!-- Questions Tab -->
+<div class="mt-8 bg-white rounded-2xl shadow p-6">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="font-bold text-lg text-gray-800"><i class="fas fa-circle-question mr-2 text-orange-400"></i>Questions Database</h2>
+    <span class="badge bg-orange-100 text-orange-700" id="q-count-badge">–</span>
+  </div>
+  <div class="max-h-64 overflow-y-auto table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Question</th>
+          <th>Topic</th>
+          <th>Level</th>
+          <th>Answer</th>
+        </tr>
+      </thead>
+      <tbody id="questions-tbody">
+        <tr><td colspan="5" class="text-center text-gray-400 py-6">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const OPTS = ['A','B','C','D'];
+
+async function get(url) {
+  const r = await fetch(url);
+  return r.json();
+}
+
+// ── Load stats ─────────────────────────────────────────────
+async function loadStats() {
+  try {
+    const d = await get('/api/admin/stats');
+    document.getElementById('stat-users').textContent     = d.total_users;
+    document.getElementById('stat-games').textContent     = d.total_games;
+    document.getElementById('stat-questions').textContent = d.total_questions;
+    document.getElementById('q-count-badge').textContent  = d.total_questions + ' questions';
+  } catch(e) { console.error(e); }
+}
+
+// ── Load users table ────────────────────────────────────────
+async function loadUsers() {
+  const p = new URLSearchParams({
+    name:    document.getElementById('f-name').value.trim(),
+    country: document.getElementById('f-country').value.trim(),
+    state:   document.getElementById('f-state').value.trim(),
+    city:    document.getElementById('f-city').value.trim(),
+  });
+  try {
+    const d     = await get('/api/admin/users?' + p);
+    const users = d.users || [];
+    const tbody = document.getElementById('users-tbody');
+    if (!users.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center text-gray-400 py-8">કોઈ user નહીં</td></tr>';
+      return;
+    }
+    tbody.innerHTML = users.map((u, i) => {
+      const pct = u.total_matches > 0
+        ? ((u.total_corrects / (u.total_matches * 20)) * 100).toFixed(0)
+        : '–';
+      const levelColor = u.total_matches >= 50 ? 'bg-yellow-100 text-yellow-700'
+                       : u.total_matches >= 20 ? 'bg-green-100 text-green-700'
+                       : u.total_matches >= 5  ? 'bg-blue-100 text-blue-700'
+                       : 'bg-gray-100 text-gray-500';
+      return `<tr class="cursor-pointer" onclick="loadDetail(${u.id}, this)">
+        <td class="text-gray-400 font-mono text-xs">${i+1}</td>
+        <td>
+          <div class="font-semibold text-gray-800">${u.name}</div>
+          <span class="badge ${levelColor}">${u.total_matches >= 50 ? 'Master' : u.total_matches >= 20 ? 'Intermediate' : u.total_matches >= 5 ? 'Beginner' : 'New'}</span>
+        </td>
+        <td class="text-gray-600 text-sm">${u.city}, ${u.state}<br><span class="text-xs text-gray-400">${u.country}</span></td>
+        <td class="text-gray-600">${u.phone}</td>
+        <td class="text-gray-400 text-xs">${u.dob || '–'}</td>
+        <td class="font-bold text-indigo-600 text-center">${u.total_matches}</td>
+        <td class="font-bold text-green-600 text-center">${u.total_corrects}</td>
+        <td class="font-bold text-orange-500 text-center">${pct}%</td>
+      </tr>`;
+    }).join('');
+  } catch(e) {
+    document.getElementById('users-tbody').innerHTML =
+      '<tr><td colspan="8" class="text-center text-red-400 py-6">Error loading data</td></tr>';
+  }
+}
+
+// ── Load user detail ────────────────────────────────────────
+async function loadDetail(userId, row) {
+  // highlight row
+  document.querySelectorAll('#users-tbody tr').forEach(r => r.classList.remove('selected'));
+  row.classList.add('selected');
+
+  const panel = document.getElementById('detail-panel');
+  panel.classList.remove('hidden');
+
+  try {
+    const d = await get('/api/users/' + userId);
+    if (!d.success) return;
+    const u = d.user;
+
+    document.getElementById('detail-name').textContent = u.name;
+    document.getElementById('detail-meta').innerHTML = `
+      <div>📍 <strong>${u.city}, ${u.state}, ${u.country}</strong></div>
+      <div>📞 ${u.phone}</div>
+      <div>🎂 ${u.dob || '–'}</div>
+      <div>🎮 રમ્યા: <strong>${u.total_matches}</strong> &nbsp;|&nbsp; સાચા: <strong>${u.total_corrects}</strong></div>
+      <div>✅ Level 2 Qualified: <strong>${u.qualified_level2 ? 'હા' : 'ના'}</strong></div>`;
+
+    const logs = u.logs || [];
+    document.getElementById('detail-logs').innerHTML = logs.length
+      ? logs.map(l => `
+          <div class="log-pill">
+            <div class="flex justify-between items-center">
+              <span class="font-semibold text-indigo-700">${l.score}/${l.total}</span>
+              <span class="badge bg-green-100 text-green-700">${l.percentage}%</span>
+              <span class="text-gray-400">⏱ ${l.time_taken}</span>
+            </div>
+            <div class="text-xs text-gray-400 mt-1">📅 ${String(l.played_at).split('T')[0]} &nbsp;|&nbsp; ${l.topics}</div>
+          </div>`).join('')
+      : '<p class="text-sm text-gray-400 text-center py-4">Quiz history નથી</p>';
+  } catch(e) {
+    document.getElementById('detail-logs').innerHTML = '<p class="text-red-400 text-sm">Error</p>';
+  }
+}
+
+// ── Load questions ──────────────────────────────────────────
+async function loadQuestions() {
+  try {
+    const d  = await get('/api/questions');
+    const qs = d.questions || [];
+    document.getElementById('questions-tbody').innerHTML = qs.map(q => `
+      <tr>
+        <td class="text-xs text-gray-400 font-mono">${q.id}</td>
+        <td class="max-w-xs truncate text-sm" title="${q.question}">${q.question}</td>
+        <td><span class="badge bg-indigo-100 text-indigo-700">${q.topic}</span></td>
+        <td><span class="badge bg-purple-100 text-purple-700 text-xs">${q.level}</span></td>
+        <td class="font-bold text-green-600">${OPTS[q.correctAnswer]}. ${q.options[q.correctAnswer]}</td>
+      </tr>`).join('');
+  } catch(e) {
+    document.getElementById('questions-tbody').innerHTML =
+      '<tr><td colspan="5" class="text-center text-red-400 py-6">Error</td></tr>';
+  }
+}
+
+// ── Init ────────────────────────────────────────────────────
+loadStats();
+loadUsers();
+loadQuestions();
+</script>
+</body>
+</html>

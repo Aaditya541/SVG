@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Satsang Gnan Pariksha - SVG.ORG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Noto+Serif+Gujarati:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+<!-- ── SPLASH SCREEN ─────────────────────────────────────── -->
+<div id="splash-screen">    
+  <img src="/static/images/logo.png"
+       alt="SVG Logo" class="splash-logo-img"
+       id="splash-img">
+  <p class="splash-tagline">Satsang Gnan Pariksha</p>
+  <p class="splash-sub">Powered by Swaminarayanvadtalgadi</p>
+</div>
+
+<div id="app-container" class="main-container p-6 md:p-10 hidden">
+
+    <!-- ── Profile Screen (hidden - kept for back compat) ── -->
+    <div id="profile-screen" class="screen text-center hidden">
+        <h2 class="subtitle-font text-2xl md:text-3xl mb-2">|| જય શ્રી સ્વામિનારાયણ ||</h2>
+        <h1 class="title-font text-3xl md:text-4xl mb-6">પ્રોફાઇલ પસંદ કરો</h1>
+        <div id="profile-list" class="profile-grid"></div>
+    </div>
+
+    <!-- ── Login / Edit Screen ───────────────────────────── -->
+    <div id="login-screen" class="screen text-center hidden">
+        <div class="flex justify-start mb-4">
+            <button id="back-to-profiles-btn" class="text-gray-500 hover:text-gray-800 font-semibold">
+                <i class="fas fa-arrow-left mr-2"></i>પાછા જાઓ
+            </button>
+        </div>
+        <h2 class="subtitle-font text-2xl md:text-3xl mb-4">|| જય શ્રી સ્વામિનારાયણ ||</h2>
+        <h1 id="login-title" class="title-font text-3xl md:text-4xl mb-6">વિગતો દાખલ કરો</h1>
+        <div class="max-w-sm mx-auto text-left">
+            <input type="hidden" id="edit-user-id" value="">
+            <div class="input-group">
+                <label class="input-label">Email Address</label>
+                <div class="input-addon-wrapper">
+                    <span class="input-addon-icon"><i class="fas fa-envelope"></i></span>
+                    <input type="email" id="player-email" placeholder="your@email.com" class="input-clean">
+                </div>
+            </div>
+            <div class="input-group">
+                <label class="input-label">તમારું નામ</label>
+                <div class="input-addon-wrapper">
+                    <span class="input-addon-icon"><i class="fas fa-user"></i></span>
+                    <input type="text" id="player-name" placeholder="તમારું નામ" class="input-clean">
+                </div>
+            </div>
+            <div class="input-group">
+                <label class="input-label">દેશ (Country)</label>
+                <div class="input-addon-wrapper">
+                    <span class="input-addon-icon"><i class="fas fa-globe"></i></span>
+                    <select id="player-country" class="select-clean">
+                        <option value="">દેશ પસંદ કરો</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-group">
+                <label class="input-label">રાજ્ય (State)</label>
+                <div class="input-addon-wrapper">
+                    <span class="input-addon-icon"><i class="fas fa-map"></i></span>
+                    <select id="player-state" class="select-clean" disabled>
+                        <option value="">પહેલા દેશ પસંદ કરો</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-group">
+                <label class="input-label">શહેર (City)</label>
+                <div class="input-addon-wrapper">
+                    <span class="input-addon-icon"><i class="fas fa-city"></i></span>
+                    <select id="player-city" class="select-clean" disabled>
+                        <option value="">પહેલા રાજ્ય પસંદ કરો</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-group">
+                <label class="input-label">મોબાઈલ નંબર</label>
+                <div class="input-addon-wrapper">
+                    <div id="country-code-display" class="country-code-box">+91</div>
+                    <input type="tel" id="player-phone" placeholder="નંબર" class="input-clean" maxlength="15">
+                </div>
+            </div>
+            <div class="input-group">
+                <label class="input-label">જન્મ તારીખ</label>
+                <div class="input-addon-wrapper">
+                    <span class="input-addon-icon"><i class="fas fa-calendar-alt"></i></span>
+                    <input type="date" id="player-dob" class="input-clean">
+                </div>
+            </div>
+            <div id="qualified-container" class="mb-6">
+                <label class="flex items-center space-x-3 cursor-pointer bg-blue-50 p-3 rounded-lg border border-blue-200">
+                    <input type="checkbox" id="qualified-level2" class="form-checkbox h-5 w-5 text-blue-600 rounded">
+                    <span class="text-gray-700 font-medium text-sm">ગત વર્ષે લેવલ 2 માં ઉત્તીર્ણ થયા હતા?</span>
+                </label>
+            </div>
+            <p id="login-error" class="text-red-600 text-center h-6 mb-4 font-semibold text-sm"></p>
+            <button id="save-login-btn" class="btn btn-primary text-lg w-full">પ્રોફાઇલ સેવ કરો</button>
+        </div>
+    </div>
+
+    <!-- ── Start Screen ──────────────────────────────────── -->
+    <div id="start-screen" class="screen text-center hidden">
+        <div class="flex justify-between items-center mb-4">
+            <button id="switch-profile-btn" class="text-sm text-gray-500 font-semibold hover:text-gray-800">
+                <i class="fas fa-users mr-1"></i>પ્રોફાઇલ બદલો
+            </button>
+            <button id="edit-profile-btn" class="text-sm text-blue-500 font-semibold hover:text-blue-700">
+                <i class="fas fa-edit mr-1"></i>પ્રોફાઇલ એડિટ
+            </button>
+        </div>
+        <h2 class="subtitle-font text-2xl md:text-3xl mb-2">|| જય શ્રી સ્વામિનારાયણ ||</h2>
+        <h1 class="title-font text-4xl md:text-5xl mb-2">જ્ઞાન યજ્ઞ</h1>
+        <p class="text-gray-600 text-lg">સ્વાગત છે, <span id="display-name" class="font-bold text-gray-800"></span>!</p>
+        <div id="user-level-badge"></div>
+        <div class="stats-container mb-6">
+            <div class="stat-box">
+                <div id="stat-rank" class="stat-value">-</div>
+                <div class="stat-label">રેન્ક</div>
+            </div>
+            <div class="stat-box">
+                <div id="stat-matches" class="stat-value">0</div>
+                <div class="stat-label">રમાયેલ ક્વિઝ</div>
+            </div>
+            <div class="stat-box">
+                <div id="stat-corrects" class="stat-value">0</div>
+                <div class="stat-label">સાચા જવાબો</div>
+            </div>
+        </div>
+        <button id="view-leaderboard-btn" class="btn btn-secondary w-full max-w-xs mx-auto mb-8 flex items-center justify-center gap-2">
+            <i class="fas fa-trophy text-yellow-500"></i> લીડરબોર્ડ જુઓ
+        </button>
+        <div id="topic-selection-section" class="mb-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">વિષય પસંદ કરો:</h2>
+            <div id="quiz-topic-selector" class="topic-selector-grid"></div>
+        </div>
+        <div id="question-count-section" class="mb-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">પ્રશ્નોની સંખ્યા પસંદ કરો:</h2>
+            <div id="question-count-selector" class="grid grid-cols-3 gap-4 max-w-md mx-auto">
+                <div data-value="20" class="selection-card active"><p class="card-text">૨૦</p></div>
+                <div data-value="50" class="selection-card"><p class="card-text">૫૦</p></div>
+                <div data-value="100" class="selection-card"><p class="card-text">૧૦૦</p></div>
+            </div>
+        </div>
+        <p id="form-error" class="text-red-600 text-center h-6 mb-2 font-semibold"></p>
+        <button id="start-btn" class="btn btn-primary text-xl w-full md:w-auto px-10 py-4">
+            ક્વિઝ શરૂ કરો <i class="fas fa-play ml-2"></i>
+        </button>
+    </div>
+
+    <!-- ── Quiz Screen ───────────────────────────────────── -->
+    <div id="quiz-screen" class="screen hidden">
+        <div class="bg-indigo-50 border border-indigo-100 rounded-lg p-3 mb-4 flex justify-between items-center shadow-sm">
+            <div class="font-bold text-indigo-800 flex items-center gap-2">
+                <i class="fas fa-user-circle text-xl"></i>
+                <span id="quiz-active-user-name"></span>
+            </div>
+            <div class="text-sm font-semibold text-indigo-600 bg-white px-3 py-1 rounded-full border border-indigo-200">પ્રેક્ટિસ મોડ</div>
+        </div>
+        <div class="mb-6 bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+            <div class="flex justify-between items-center cursor-pointer mb-2" id="palette-toggle-btn">
+                <h3 class="font-bold text-gray-700"><i class="fas fa-th-large text-indigo-500 mr-2"></i>પ્રશ્ન નેવિગેશન (Question Palette)</h3>
+                <i class="fas fa-chevron-down text-gray-500 transition-transform" id="palette-icon"></i>
+            </div>
+            <div id="palette-container" class="hidden transition-all mt-3">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4 text-xs font-semibold text-gray-600 bg-gray-50 p-2 rounded-lg">
+                    <div class="flex items-center"><span class="w-3 h-3 rounded-full bg-green-500 mr-2 shadow-sm"></span>આપેલ (<span id="count-answered">0</span>)</div>
+                    <div class="flex items-center"><span class="w-3 h-3 rounded-full bg-red-500 mr-2 shadow-sm"></span>નથી (<span id="count-not-answered">0</span>)</div>
+                    <div class="flex items-center"><span class="w-3 h-3 rounded-full bg-gray-300 mr-2 shadow-sm"></span>જોયો નથી (<span id="count-not-visited">0</span>)</div>
+                    <div class="flex items-center"><span class="w-3 h-3 rounded-full border-2 border-indigo-600 bg-white mr-2"></span>વર્તમાન</div>
+                </div>
+                <div id="question-grid" class="grid grid-cols-5 md:grid-cols-10 gap-2 max-h-48 overflow-y-auto p-2 border-t border-gray-100"></div>
+            </div>
+        </div>
+        <div class="flex justify-between items-center mb-2">
+            <div id="question-counter" class="font-semibold text-gray-700"></div>
+        </div>
+        <div class="progress-bar-container mb-6">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <div id="question-container" class="mb-6">
+            <h2 id="question-text" class="text-2xl font-bold mb-6 text-center leading-relaxed text-gray-800"></h2>
+            <div id="options-container" class="grid grid-cols-1 gap-4"></div>
+        </div>
+        <div class="flex justify-between items-center mt-8">
+            <button id="back-btn" class="btn btn-secondary">પાછળ જાઓ</button>
+            <button id="next-btn" class="btn btn-primary">આગળનો પ્રશ્ન</button>
+        </div>
+    </div>
+
+    <!-- ── Result Screen ─────────────────────────────────── -->
+    <div id="result-screen" class="screen hidden text-center">
+        <h1 class="title-font text-4xl md:text-5xl mb-4">પરિણામ</h1>
+        <div class="w-full max-w-xs mx-auto mb-4">
+            <canvas id="resultChart"></canvas>
+        </div>
+        <p id="final-score" class="text-3xl font-bold mb-2 text-indigo-700"></p>
+        <p id="final-percentage" class="text-xl font-semibold mb-4 text-gray-600"></p>
+        <p id="final-time" class="text-lg font-semibold text-gray-700 mb-2"></p>
+        <p id="result-message" class="text-xl mb-6 text-gray-700"></p>
+        <div id="answers-review-container">
+            <div id="answers-list"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
+            <button id="fullscreen-btn" class="btn btn-secondary text-lg">પૂરી સ્ક્રીન સમીક્ષા</button>
+            <button id="restart-btn" class="btn btn-primary text-lg">હોમ પર પાછા ફરો</button>
+        </div>
+    </div>
+
+    <footer class="footer-text mt-8 mb-4">Made with the blessings of Dharmakul &nbsp;|&nbsp; <a href="/admin" target="_blank" class="text-indigo-400 hover:text-indigo-600 font-semibold">Admin</a></footer>
+</div>
+
+<!-- ── Leaderboard Overlay ───────────────────────────────── -->
+<div id="leaderboard-screen" class="overlay-screen">
+    <div class="overlay-header">
+        <h2 class="overlay-title"><i class="fas fa-trophy text-yellow-500 mr-2"></i> લીડરબોર્ડ</h2>
+        <button id="close-lb-btn" class="close-overlay-btn">&times;</button>
+    </div>
+    <div class="p-4 bg-white border-b border-gray-200 flex flex-wrap gap-2 justify-center">
+        <button id="lb-filter-global"  class="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold text-sm">ગ્લોબલ</button>
+        <button id="lb-filter-country" class="px-4 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 font-semibold text-sm">દેશ</button>
+        <button id="lb-filter-state"   class="px-4 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 font-semibold text-sm">રાજ્ય</button>
+        <button id="lb-filter-city"    class="px-4 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 font-semibold text-sm">શહેર</button>
+    </div>
+    <div class="overlay-content">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden p-2" id="lb-container"></div>
+    </div>
+</div>
+
+<!-- ── Admin Overlay ─────────────────────────────────────── -->
+<div id="admin-screen" class="overlay-screen">
+    <div class="overlay-header">
+        <h2 class="overlay-title"><i class="fas fa-user-shield text-indigo-600 mr-2"></i> એડમિન ડેશબોર્ડ</h2>
+        <button id="close-admin-btn" class="close-overlay-btn">&times;</button>
+    </div>
+    <div class="p-4 bg-white border-b border-gray-200 grid grid-cols-1 md:grid-cols-4 gap-4">
+        <input type="text" id="admin-search-name" placeholder="નામ શોધો..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-indigo-500">
+        <select id="admin-filter-country" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none"><option value="">બધા દેશ</option></select>
+        <select id="admin-filter-state"   class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none" disabled><option value="">બધા રાજ્ય</option></select>
+        <select id="admin-filter-city"    class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none" disabled><option value="">બધા શહેર</option></select>
+    </div>
+    <div class="overlay-content !max-w-full flex flex-col md:flex-row gap-6">
+        <div class="flex-1 bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden max-h-[60vh] overflow-y-auto">
+            <table class="admin-table w-full">
+                <thead>
+                    <tr><th>નામ</th><th>સ્થાન</th><th>ફોન</th><th>ઉંમર</th><th>રમ્યા</th><th>સાચા</th></tr>
+                </thead>
+                <tbody id="admin-table-body"></tbody>
+            </table>
+        </div>
+        <div id="admin-detail-panel" class="w-full md:w-80 bg-white rounded-xl shadow-sm border border-gray-200 p-4 hidden">
+            <h3 class="font-bold text-lg text-gray-800 border-b pb-2 mb-3" id="admin-detail-username">ખેલાડી</h3>
+            <div class="text-sm space-y-1 text-gray-600 mb-4" id="admin-detail-meta"></div>
+            <h4 class="font-bold text-sm text-gray-700 mb-2 uppercase tracking-wide">ગેમ હિસ્ટ્રી</h4>
+            <div class="overflow-y-auto space-y-2 pr-1 max-h-[40vh]" id="admin-detail-logs"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Fullscreen Review Overlay ─────────────────────────── -->
+<div id="fullscreen-review" class="overlay-screen">
+    <div class="overlay-header">
+        <h2 class="overlay-title">જવાબોની સમીક્ષા</h2>
+        <button id="close-fullscreen-btn" class="close-overlay-btn">&times;</button>
+    </div>
+    <div class="overlay-content bg-white m-4 rounded-xl shadow" id="fullscreen-content"></div>
+</div>
+
+<script src="/static/js/script.js"></script>
+</body>
+</html>

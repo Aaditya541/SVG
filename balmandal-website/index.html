@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>જ્ઞાન યજ્ઞ - Satsang Quiz</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Noto+Serif+Gujarati:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/face-api.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+<div id="intro-animation">
+<h1 id="intro-text">Satsang Quiz</h1>
+</div>
+
+<div id="login-modal-overlay">
+<div class="login-card">
+<h2 id="login-title">|| જય શ્રી સ્વામિનારાયણ ||</h2>
+<p class="welcome-sub" id="login-subtitle">પ્રથમ વખત આવ્યા છો? કૃપા કરીને તમારી માહિતી ભરો.</p>
+<div id="login-saved-note" class="saved-note hidden">
+<i class="fas fa-info-circle mr-1"></i> તમારી માહિતી આ ડિવાઇસ પર સુરક્ષિત રાખવામાં આવશે — ફરીથી ભરવી પડશે નહીં.
+</div>
+
+<div class="input-group">
+<i class="fas fa-user input-icon"></i>
+<input type="text" id="login-name" placeholder="તમારું પૂરું નામ (Letters only)" class="input-field">
+</div>
+<div id="name-error" class="input-error-msg"></div>
+
+<div class="input-group">
+<i class="fas fa-map-marker-alt input-icon"></i>
+<input type="text" id="login-city" placeholder="તમારું શહેર / ગામ" class="input-field">
+</div>
+<div id="city-error" class="input-error-msg"></div>
+
+<label style="font-size: 0.85rem; color: var(--text-light); font-weight: 600; padding-left: 0.25rem;">મોબાઈલ નંબર</label>
+<div class="phone-input-wrapper" style="margin-top: 0.5rem;">
+<select id="country-code" class="country-select">
+<option value="+91" data-len="10" data-flag="🇮🇳" selected>🇮🇳 +91</option>
+<option value="+1" data-len="10" data-flag="🇺🇸">🇺🇸 +1</option>
+<option value="+44" data-len="10" data-flag="🇬🇧">🇬🇧 +44</option>
+<option value="+971" data-len="9" data-flag="🇦🇪">🇦🇪 +971</option>
+<option value="+61" data-len="9" data-flag="🇦🇺">🇦🇺 +61</option>
+<option value="+1" data-len="10" data-flag="🇨🇦">🇨🇦 +1 (CA)</option>
+<option value="+64" data-len="9" data-flag="🇳🇿">🇳🇿 +64</option>
+<option value="+65" data-len="8" data-flag="🇸🇬">🇸🇬 +65</option>
+<option value="+27" data-len="9" data-flag="🇿🇦">🇿🇦 +27</option>
+<option value="+254" data-len="9" data-flag="🇰🇪">🇰🇪 +254</option>
+<option value="+255" data-len="9" data-flag="🇹🇿">🇹🇿 +255</option>
+<option value="+256" data-len="9" data-flag="🇺🇬">🇺🇬 +256</option>
+<option value="+966" data-len="9" data-flag="🇸🇦">🇸🇦 +966</option>
+<option value="+974" data-len="8" data-flag="🇶🇦">🇶🇦 +974</option>
+<option value="+973" data-len="8" data-flag="🇧🇭">🇧🇭 +973</option>
+<option value="+968" data-len="8" data-flag="🇴🇲">🇴🇲 +968</option>
+<option value="+60" data-len="9" data-flag="🇲🇾">🇲🇾 +60</option>
+<option value="+62" data-len="11" data-flag="🇮🇩">🇮🇩 +62</option>
+<option value="+66" data-len="9" data-flag="🇹🇭">🇹🇭 +66</option>
+<option value="+81" data-len="10" data-flag="🇯🇵">🇯🇵 +81</option>
+<option value="+82" data-len="10" data-flag="🇰🇷">🇰🇷 +82</option>
+<option value="+86" data-len="11" data-flag="🇨🇳">🇨🇳 +86</option>
+<option value="+92" data-len="10" data-flag="🇵🇰">🇵🇰 +92</option>
+<option value="+880" data-len="10" data-flag="🇧🇩">🇧🇩 +880</option>
+<option value="+977" data-len="10" data-flag="🇳🇵">🇳🇵 +977</option>
+<option value="+94" data-len="9" data-flag="🇱🇰">🇱🇰 +94</option>
+<option value="+49" data-len="11" data-flag="🇩🇪">🇩🇪 +49</option>
+<option value="+33" data-len="9" data-flag="🇫🇷">🇫🇷 +33</option>
+<option value="+39" data-len="10" data-flag="🇮🇹">🇮🇹 +39</option>
+<option value="+34" data-len="9" data-flag="🇪🇸">🇪🇸 +34</option>
+</select>
+<div class="input-group">
+<i class="fas fa-phone input-icon"></i>
+<input type="tel" id="login-phone" placeholder="મોબાઈલ નંબર (digits only)" class="input-field" maxlength="10" inputmode="numeric">
+</div>
+</div>
+<div id="phone-error" class="input-error-msg"></div>
+
+<button id="login-save-btn" class="btn btn-primary w-full mt-2">
+<i class="fas fa-check mr-2"></i>સેવ કરો અને આગળ વધો
+</button>
+
+<button id="login-cancel-btn" class="btn btn-secondary w-full mt-2 hidden">
+<i class="fas fa-times mr-2"></i>રદ કરો
+</button>
+
+</div>
+</div>
+
+<div id="exam-permission-screen">
+<div class="permission-card">
+<h1><i class="fas fa-shield-halved mr-2"></i>Proctored Exam Setup</h1>
+<p class="sub">This exam is monitored. Please review and accept the rules to continue.</p>
+<ul class="rules-list">
+<li><strong>Camera & microphone</strong> must stay ON for the full exam.</li>
+<li>Do <strong>NOT</strong> switch tabs, minimize, or open new windows.</li>
+<li>Do <strong>NOT</strong> copy, paste, right-click, or use keyboard shortcuts.</li>
+<li>Stay in <strong>fullscreen mode</strong>. Exiting counts as a violation.</li>
+<li><strong>Look at the screen.</strong> Head movements (left/right/down) are tracked. Repeated looking away = warning.</li>
+<li>Keep your <strong>face visible.</strong> Disappearing from the camera = violation.</li>
+<li>You get <strong>ONE warning</strong>. A second violation = immediate disqualification.</li>
+<li>Keep your surroundings quiet — loud talking is detected.</li>
+</ul>
+<div class="permission-status">
+<div id="cam-chip" class="perm-chip"><i class="fas fa-video"></i><span>Camera: pending</span></div>
+<div id="mic-chip" class="perm-chip"><i class="fas fa-microphone"></i><span>Microphone: pending</span></div>
+<div id="fs-chip" class="perm-chip"><i class="fas fa-expand"></i><span>Fullscreen: pending</span></div>
+<div id="face-chip" class="perm-chip"><i class="fas fa-user-shield"></i><span>Face tracker: pending</span></div>
+</div>
+<div class="consent-row">
+<input type="checkbox" id="consent-check">
+<label for="consent-check">I understand that my camera, microphone, and head movements will be monitored during the exam, and I agree to the anti-cheating rules above.</label>
+</div>
+<div class="flex gap-3 flex-col sm:flex-row">
+<button id="grant-permissions-btn" class="btn btn-primary flex-1"><i class="fas fa-video mr-2"></i>Grant Camera & Mic</button>
+<button id="begin-exam-btn" class="btn btn-danger flex-1" disabled><i class="fas fa-play mr-2"></i>Start Exam</button>
+</div>
+<button id="cancel-exam-btn" class="btn btn-secondary w-full mt-3" style="background:#334155;color:#cbd5e1;"><i class="fas fa-times mr-2"></i>Cancel</button>
+</div>
+</div>
+
+<div id="proctor-panel">
+<div id="proctor-video-wrap">
+<video id="proctor-video" autoplay muted playsinline></video>
+<canvas id="face-overlay-canvas"></canvas>
+</div>
+<div class="proctor-meta">
+<span><span class="proctor-dot"></span>REC</span>
+<span id="proctor-status">Monitoring...</span>
+</div>
+<div class="audio-meter-wrap"><div id="audio-meter-bar"></div></div>
+<div id="gesture-status" class="gesture-status">👁 Looking forward</div>
+<div class="warning-badge"><i class="fas fa-exclamation-triangle"></i> Warnings: <span id="warning-count">0</span>/1</div>
+</div>
+
+<div id="warning-modal" class="modal-overlay">
+<div class="modal-card warning">
+<div class="modal-icon warning"><i class="fas fa-exclamation-triangle"></i></div>
+<h2>Warning Issued</h2>
+<p>A suspicious activity was detected during your exam.</p>
+<div class="reason" id="warning-reason"></div>
+<p style="color:#dc2626;font-weight:600;">This is your <strong>first and final warning</strong>. Another violation will disqualify you immediately.</p>
+<button id="acknowledge-warning-btn" class="btn btn-primary w-full"><i class="fas fa-check mr-2"></i>I Understand, Continue Exam</button>
+</div>
+</div>
+
+<div id="disqualify-modal" class="modal-overlay">
+<div class="modal-card danger">
+<div class="modal-icon danger"><i class="fas fa-ban"></i></div>
+<h2>You Have Been Disqualified</h2>
+<p>Multiple violations of exam rules were detected. Your exam has been terminated.</p>
+<div class="reason" id="disqualify-reason"></div>
+<p>All answers submitted so far have been recorded as your final submission.</p>
+<button id="disqualify-ok-btn" class="btn btn-danger w-full"><i class="fas fa-arrow-right mr-2"></i>View Final Result</button>
+</div>
+</div>
+
+<div id="app-container" class="main-container w-full max-w-3xl p-6 md:p-10 hidden">
+
+<div id="exam-header">
+<div class="exam-title"><i class="fas fa-shield-halved mr-2"></i>PROCTORED EXAM IN PROGRESS</div>
+<div class="exam-info">
+<span><i class="fas fa-user"></i> <strong id="exam-candidate">—</strong></span>
+<span><i class="fas fa-exclamation-circle"></i> Warnings: <strong id="exam-warnings">0</strong>/1</span>
+</div>
+</div>
+<div id="violation-banner" class="violation-banner"></div>
+
+<div id="start-screen" class="screen text-center">
+<h2 class="subtitle-font text-2xl md:text-3xl mb-4">|| જય શ્રી સ્વામિનારાયણ ||</h2>
+<h1 class="title-font text-4xl md:text-5xl mb-2">જ્ઞાન યજ્ઞ</h1>
+<p class="mb-6 text-gray-600">સત્સંગ જ્ઞાન કસોટીમાં આપનું સ્વાગત છે.</p>
+
+<div id="user-profile-chip" class="hidden">
+<div class="profile-info">
+<div class="profile-avatar" id="profile-avatar">?</div>
+<div class="profile-text">
+<div class="profile-name" id="profile-name">—</div>
+<div class="profile-meta" id="profile-meta">—</div>
+</div>
+</div>
+<button id="profile-edit-btn" class="profile-edit-btn"><i class="fas fa-pen mr-1"></i>Edit</button>
+</div>
+
+<div class="mb-6">
+<h2 class="text-xl font-semibold mb-4 text-gray-700">મોડ પસંદ કરો:</h2>
+<div id="quiz-mode-selector" class="mode-selector-container">
+<div class="mode-selector-bg"></div>
+<div id="mode-practice" class="mode-option active">પ્રેક્ટિસ</div>
+<div id="mode-exam" class="mode-option">એક્ઝામ</div>
+</div>
+<p id="exam-mode-hint" class="text-xs text-red-600 mt-3 hidden">
+<i class="fas fa-shield-halved mr-1"></i>
+Exam mode is <strong>proctored</strong>: camera + mic + head-gesture tracking. 1 warning = disqualification.
+</p>
+</div>
+
+<div id="topic-selection-section" class="mb-6">
+<h2 class="text-xl font-semibold mb-4 text-gray-700">વિષય પસંદ કરો:</h2>
+<div id="quiz-topic-selector" class="topic-selector-grid"></div>
+</div>
+
+<div id="sawal-jawab-range-section" class="mb-6">
+<h2 class="text-xl font-semibold mb-4 text-gray-700">સવાલ-જવાબ રેન્જ:</h2>
+<div class="flex flex-col md:flex-row gap-4 justify-center items-center">
+<div class="flex-1 input-group max-w-[150px]">
+<label for="start-question" class="text-sm font-medium text-gray-500 block text-left">પ્રશ્ન નંબરથી</label>
+<input type="number" id="start-question" value="1" min="1" max="390" class="input-field px-4 py-2 mt-1 w-full text-center" style="padding-left: 1rem;">
+</div>
+<div class="text-2xl font-bold mt-6">-</div>
+<div class="flex-1 input-group max-w-[150px]">
+<label for="end-question" class="text-sm font-medium text-gray-500 block text-left">પ્રશ્ન નંબર સુધી</label>
+<input type="number" id="end-question" value="50" min="1" max="390" class="input-field px-4 py-2 mt-1 w-full text-center" style="padding-left: 1rem;">
+</div>
+</div>
+</div>
+
+<div id="question-count-section" class="mb-6">
+<h2 class="text-xl font-semibold mb-4 text-gray-700">પ્રશ્નોની સંખ્યા:</h2>
+<div class="question-count-input-wrap">
+<div class="input-group" style="margin-bottom: 0.5rem;">
+<i class="fas fa-list-ol input-icon"></i>
+<input type="number" id="question-count-input" value="10" min="1" max="500" class="input-field" placeholder="કોઈ પણ સંખ્યા (1-500)">
+</div>
+<div class="text-xs text-gray-500">કોઈ પણ સંખ્યા લખો — 4, 5, 7, 25... જે જોઈએ તે</div>
+<div class="quick-pick-row">
+<button class="quick-pick-btn" data-value="5">5</button>
+<button class="quick-pick-btn active" data-value="10">10</button>
+<button class="quick-pick-btn" data-value="20">20</button>
+<button class="quick-pick-btn" data-value="30">30</button>
+<button class="quick-pick-btn" data-value="50">50</button>
+<button class="quick-pick-btn" data-value="100">100</button>
+</div>
+</div>
+</div>
+
+<p id="form-error" class="text-red-600 text-center h-6 mb-2 font-semibold"></p>
+<button id="start-btn" class="btn btn-primary text-lg w-full md:w-auto">ક્વિઝ શરૂ કરો</button>
+</div>
+
+<div id="quiz-screen" class="screen hidden">
+<div class="flex justify-between items-center mb-4">
+<div id="question-counter" class="font-semibold text-lg text-gray-700"></div>
+<div id="quiz-timer" class="font-semibold text-lg text-gray-700 hidden"></div>
+</div>
+<div class="progress-bar-container mb-6">
+<div id="progress-bar" class="progress-bar"></div>
+</div>
+<div id="question-container" class="mb-6">
+<h2 id="question-text" class="text-2xl font-bold mb-6 text-center leading-relaxed text-gray-800"></h2>
+<div id="options-container" class="grid grid-cols-1 gap-4"></div>
+</div>
+<div class="flex justify-between items-center mt-8">
+<button id="back-btn" class="btn btn-secondary">પાછળ જાઓ</button>
+<button id="next-btn" class="btn btn-primary">આગળનો પ્રશ્ન</button>
+</div>
+</div>
+
+<div id="result-screen" class="screen hidden text-center">
+<h1 class="title-font text-4xl md:text-5xl mb-4">પરિણામ</h1>
+<div id="disqualified-banner" class="hidden mb-4 p-3 rounded-lg" style="background:#fee2e2;color:#991b1b;font-weight:700;border:2px solid #ef4444;">
+<i class="fas fa-ban mr-2"></i>You were disqualified for rule violations.
+</div>
+<div class="w-full max-w-xs mx-auto mb-4">
+<canvas id="resultChart"></canvas>
+</div>
+<p id="final-score" class="text-2xl font-bold mb-2"></p>
+<p id="final-percentage" class="text-xl font-semibold mb-4 text-gray-600"></p>
+<p id="final-time" class="text-lg font-semibold text-gray-700"></p>
+<p id="result-message" class="text-xl mb-6 text-gray-700"></p>
+<div id="answers-review-container">
+<div id="answers-list"></div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
+<button id="fullscreen-btn" class="btn btn-secondary text-lg">પૂરી સ્ક્રીનમાં જુઓ</button>
+<button id="restart-btn" class="btn btn-primary text-lg">ફરીથી રમો</button>
+</div>
+</div>
+
+<footer class="footer-text">
+Made with the blessings of Dharmakul
+</footer>
+</div>
+
+<div id="fullscreen-review">
+<div id="fullscreen-header">
+<h2 id="fullscreen-title">જવાબોની સમીક્ષા</h2>
+<button id="close-fullscreen-btn">&times;</button>
+</div>
+<div id="fullscreen-content"></div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
